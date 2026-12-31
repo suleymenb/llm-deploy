@@ -6,7 +6,9 @@ Wants=network-online.target
 [Service]
 User={{ llm_user }}
 Environment=HOME={{ llm_home }}
-ExecStart={{ llm_home }}/.local/bin/llama serve \
+# serve-child is plain llama-server. "llama serve" would hand over to a background
+# router that outlives this unit.
+ExecStart={{ llm_home }}/.local/bin/llama serve-child \
   --model {{ llm_home }}/models/{{ model.files[0].url | basename }} \
   --alias {{ model.id }} \
   --host {{ llm_host }} --port {{ llm_port }} \

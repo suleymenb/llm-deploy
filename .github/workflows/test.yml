@@ -22,6 +22,10 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/v1/chat/completions -d '{}')" = 401
           curl -fsS http://127.0.0.1:8080/v1/chat/completions -H "Authorization: Bearer $(sudo cat /opt/llm/api-key)" \
             -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"What is 2+2?"}],"max_tokens":200}'
+      - name: Stopping the service stops the model
+        run: |
+          sudo systemctl stop llm
+          ! pgrep -u llm
       - run: ansible-playbook -i localhost, tests/select.yml
       - if: failure()
         run: sudo journalctl -u llm --no-pager | tail -50
@@ -46,5 +50,7 @@ jobs:
           sleep 10
       - name: Deploy
         run: docker exec box /src/install.sh -e llm_model=neohorse-4b-q4-k -e llm_context=4096
+      - name: API needs the key
+        run: test "$(docker exec box curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/v1/chat/completions -d '{}')" = 401
       - if: failure()
         run: docker exec box journalctl -u llm --no-pager | tail -50
