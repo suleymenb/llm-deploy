@@ -57,6 +57,7 @@
         name: "{{ llm_user }}"
         groups: "{{ gpu_groups.stdout_lines | map('split', ':') | map('first') | list }}"
         append: true
+        create_home: false
       when: gpu_groups.stdout_lines | length > 0
 
     - name: Create directories
