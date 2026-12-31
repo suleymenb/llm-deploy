@@ -1,0 +1,9 @@
+---
+- name: Choose model
+  ansible.builtin.include_tasks: ../tasks/select.yml
+
+- name: Compare
+  ansible.builtin.assert:
+    that: model.id == spec.want
+    fail_msg: "{{ spec }} gave {{ model.id }}"
+    success_msg: "{{ spec.ram_gb }} RAM / {{ spec.vram_gb }} VRAM / {{ spec.disk_gb }} disk -> {{ model.id }}, context {{ context }}"

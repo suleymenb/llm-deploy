@@ -1,0 +1,141 @@
+---
+# Best first. Sizes in GB (10^9 bytes). mem = weights kept in memory + about 16k context.
+# Qwen4's second file is a lookup table that llama.cpp reads from disk, so it is not in mem.
+models:
+  - id: qwen4-35b-q8-k-xl
+    bits: 8
+    mem: 42.5
+    disk: 62.3
+    large: true
+    ram_ok: false
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf
+        size: 40530169952
+        sha256: 0f03c5db403d375393e761ce68f90690f10bf2ceb0316dc5102376ed261d7c5f
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf
+        size: 21760487616
+        sha256: 537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e
+  - id: qwen4-35b-q6-k-xl
+    bits: 6
+    mem: 32.5
+    disk: 52.2
+    large: true
+    ram_ok: false
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf
+        size: 30450999392
+        sha256: 4b6db01c89718638e0f15c9d29041f61df25b072405acd23d560cd092f6b2eef
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf
+        size: 21760487616
+        sha256: 537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e
+  - id: qwen4-35b-q5-k-xl
+    bits: 5
+    mem: 29.8
+    disk: 43.2
+    large: true
+    ram_ok: false
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf
+        size: 27838636640
+        sha256: fbfbd25c06b8665bed31b2f61eaf7022c26cbfb6e0154da7b6311cb63fd11c82
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00002-of-00002.gguf
+        size: 15360344256
+        sha256: 936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e
+  - id: qwen4-35b-q4-k-xl
+    bits: 4
+    mem: 26.7
+    disk: 36.2
+    large: true
+    ram_ok: true
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+        size: 24719106144
+        sha256: b0c91ab0199b50748a499ec539b38b30be6cdf03e14939d217406c8ce2d30c3c
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
+        size: 11520258240
+        sha256: 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+  - id: qwen4-35b-iq4-xs
+    bits: 4
+    mem: 22.5
+    disk: 32.0
+    large: true
+    ram_ok: true
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+        size: 20516282464
+        sha256: 4870d37aadc34474bbe00b3013c33a3b43cb5cfb61201227da5ba8a64060a0df
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
+        size: 11520258240
+        sha256: 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+  - id: qwen4-35b-iq3-xxs
+    bits: 3
+    mem: 19.2
+    disk: 28.7
+    large: true
+    ram_ok: true
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf
+        size: 17214963808
+        sha256: 3a85f7f0f05de65cd2fded85d732eddeba26f4a8c5039ecc1ccc8911f3963834
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf
+        size: 11520258240
+        sha256: 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+  - id: qwen4-35b-iq2-m
+    bits: 2
+    mem: 17.1
+    disk: 26.6
+    large: true
+    ram_ok: true
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf
+        size: 15092736096
+        sha256: 25280f8d8cbabe6943dcca2de66ed25d2132eef714c811447f4122b1a15c71e4
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00002-of-00002.gguf
+        size: 11520258240
+        sha256: 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+  - id: qwen4-35b-iq2-xxs
+    bits: 2
+    mem: 13.9
+    disk: 23.4
+    large: true
+    ram_ok: true
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+        size: 11876524128
+        sha256: 471d06abd0faea21d9930204739de15d023ddda265b83940dc44ef61e2ddac38
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf
+        size: 11520258240
+        sha256: 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+  - id: qwen4-35b-iq1-s
+    bits: 1
+    mem: 11.8
+    disk: 21.3
+    large: true
+    ram_ok: true
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf
+        size: 9752076384
+        sha256: a399211a4d6a78f8e08c3d59be913396cda735336e53cc5d9b3dc0c17f46947d
+      - url: https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/resolve/cd4a6a66a2fa23be677e1fca1a415361aa894ecb/unsloth/UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf
+        size: 11520258240
+        sha256: 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+  - id: neohorse-4b-q8-0
+    bits: 8
+    mem: 5.8
+    disk: 4.6
+    large: false
+    ram_ok: true
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-NeoHorse-1-4B-abliterated-GGUF/resolve/fb32df77e9e1852d558d1013501e19666a3eb0bb/Huihui-NeoHorse-1-4B-abliterated-q8_0.gguf
+        size: 4610579904
+        sha256: 6c161a41f9074c6e6e3199e0cb305433f3b54172174c6140a43c2adca17c6907
+  - id: neohorse-4b-q4-k
+    bits: 4
+    mem: 4.0
+    disk: 2.8
+    large: false
+    ram_ok: true
+    files:
+      - url: https://huggingface.co/huihui-ai/Huihui-NeoHorse-1-4B-abliterated-GGUF/resolve/fb32df77e9e1852d558d1013501e19666a3eb0bb/Huihui-NeoHorse-1-4B-abliterated-Q4_K.gguf
+        size: 2783446464
+        sha256: 0900451ccd4f0a65bf0e8d3f2c224eff02ae9c961cb064de8b87e8a2118af3c2

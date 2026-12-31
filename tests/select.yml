@@ -1,0 +1,27 @@
+---
+# Checks model selection against made-up machines. Changes nothing.
+- name: Test model selection
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: [../models.yml]
+  vars:
+    llm_model: auto
+    llm_context: auto
+    cases:
+      - {ram_gb: 6.2, vram_gb: 0, disk_gb: 50, want: neohorse-4b-q4-k}
+      - {ram_gb: 8.3, vram_gb: 0, disk_gb: 50, want: neohorse-4b-q8-0}
+      - {ram_gb: 16.4, vram_gb: 0, disk_gb: 100, want: qwen4-35b-iq2-xxs}
+      - {ram_gb: 25.0, vram_gb: 0, disk_gb: 100, want: qwen4-35b-iq4-xs}
+      - {ram_gb: 33.3, vram_gb: 0, disk_gb: 100, want: qwen4-35b-q4-k-xl}
+      - {ram_gb: 270, vram_gb: 0, disk_gb: 900, want: qwen4-35b-q4-k-xl} # CPU only: stay at 4-bit
+      - {ram_gb: 33.3, vram_gb: 8.6, disk_gb: 100, want: qwen4-35b-q4-k-xl} # split over GPU and RAM
+      - {ram_gb: 67, vram_gb: 25.7, disk_gb: 100, want: qwen4-35b-iq4-xs} # fits a 24 GB GPU
+      - {ram_gb: 67, vram_gb: 34.2, disk_gb: 100, want: qwen4-35b-q6-k-xl}
+      - {ram_gb: 135, vram_gb: 51.5, disk_gb: 200, want: qwen4-35b-q8-k-xl}
+      - {ram_gb: 67, vram_gb: 25.7, disk_gb: 20, want: neohorse-4b-q8-0} # little disk
+  tasks:
+    - name: Run cases
+      ansible.builtin.include_tasks: case.yml
+      loop: "{{ cases }}"
+      loop_control: {loop_var: spec}

@@ -1,0 +1,164 @@
+---
+- name: Deploy a local LLM sized to this machine
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: [models.yml]
+  vars:
+    llm_host: 127.0.0.1
+    llm_port: 8080
+    llm_home: /opt/llm
+    llm_user: llm
+    llm_model: auto # or an id from models.yml
+    llm_context: auto # or a number of tokens
+    llama_version: b13719 # llama.cpp build
+    local_url: "http://{{ '127.0.0.1' if llm_host == '0.0.0.0' else llm_host }}:{{ llm_port }}"
+  tasks:
+    - name: Check machine specs
+      ansible.builtin.script: files/specs.sh {{ llm_home | quote }}
+      register: specs
+      changed_when: false
+      check_mode: false
+
+    - name: Choose model
+      ansible.builtin.include_tasks: tasks/select.yml
+      vars:
+        spec: "{{ specs.stdout | from_json }}"
+
+    - name: Show choice
+      ansible.builtin.debug:
+        msg:
+          - "Machine: {{ spec.cpus }} CPUs, {{ spec.ram_gb }} GB RAM, {{ spec.vram_gb }} GB VRAM, {{ spec.disk_gb }} GB disk available"
+          - "Model:   {{ model.id }} ({{ model.disk }} GB download, {{ context }} token context)"
+      vars:
+        spec: "{{ specs.stdout | from_json }}"
+
+    - name: Warn about missing NVIDIA driver
+      ansible.builtin.debug:
+        msg: "WARNING: NVIDIA GPU found without a working driver, so it is not used. Install the driver and run this again."
+      when: (specs.stdout | from_json).nvidia_no_driver
+
+    - name: Create service user
+      ansible.builtin.user:
+        name: "{{ llm_user }}"
+        system: true
+        home: "{{ llm_home }}"
+        create_home: false
+        shell: /bin/sh
+
+    - name: Read GPU device groups
+      ansible.builtin.command: getent group render video
+      register: gpu_groups
+      changed_when: false
+      failed_when: false
+
+    - name: Allow service user to use the GPU
+      ansible.builtin.user:
+        name: "{{ llm_user }}"
+        groups: "{{ gpu_groups.stdout_lines | map('split', ':') | map('first') | list }}"
+        append: true
+      when: gpu_groups.stdout_lines | length > 0
+
+    - name: Create directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ llm_user }}"
+        group: "{{ llm_user }}"
+        mode: "0750"
+      loop: ["{{ llm_home }}", "{{ llm_home }}/models"]
+
+    - name: Download llama.cpp installer
+      ansible.builtin.get_url:
+        url: https://llama.app/install.sh
+        dest: "{{ llm_home }}/install-llama.sh"
+        mode: "0644"
+
+    - name: Install llama.cpp build for this hardware
+      ansible.builtin.command:
+        cmd: runuser -u {{ llm_user }} -- env HOME={{ llm_home }} LLAMA_VERSION={{ llama_version }} sh {{ llm_home }}/install-llama.sh
+        chdir: "{{ llm_home }}"
+      register: llama
+      changed_when: "'Already up to date' not in llama.stdout"
+      notify: Restart llm
+
+    - name: Download model (this is the slow step)
+      ansible.builtin.script: >-
+        files/fetch.sh {{ item.url | quote }} {{ (llm_home ~ '/models/' ~ (item.url | basename)) | quote }}
+        {{ item.size }} {{ item.sha256 }} {{ llm_user | quote }}
+      loop: "{{ model.files }}"
+      loop_control:
+        label: "{{ item.url | basename }}"
+      register: fetched
+      changed_when: "'downloaded' in fetched.stdout"
+      notify: Restart llm
+
+    - name: Create API key
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.password', '/dev/null', length=48, chars=['ascii_letters', 'digits']) }}\n"
+        dest: "{{ llm_home }}/api-key"
+        owner: root
+        group: "{{ llm_user }}"
+        mode: "0640"
+        force: false # keep an existing key
+      no_log: true
+      notify: Restart llm
+
+    - name: Install service
+      ansible.builtin.template:
+        src: llm.service.j2
+        dest: /etc/systemd/system/llm.service
+        mode: "0644"
+      notify: Restart llm
+
+    - name: Start service now and at boot
+      ansible.builtin.systemd_service:
+        name: llm
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    - name: Apply changes
+      ansible.builtin.meta: flush_handlers
+
+    - name: Wait until the model is loaded
+      ansible.builtin.uri:
+        url: "{{ local_url }}/health"
+      register: health
+      until: health.status == 200
+      retries: 180
+      delay: 5
+
+    - name: Read API key
+      ansible.builtin.slurp:
+        src: "{{ llm_home }}/api-key"
+      register: api_key
+      no_log: true
+
+    - name: Ask the model a test question
+      ansible.builtin.uri:
+        url: "{{ local_url }}/v1/chat/completions"
+        method: POST
+        headers:
+          Authorization: "Bearer {{ api_key.content | b64decode | trim }}"
+        body_format: json
+        body:
+          messages: [{role: user, content: Say hello}]
+          max_tokens: 16
+        timeout: 600
+      register: answer
+      failed_when: answer.status != 200 or answer.json.usage.completion_tokens | int < 1
+      no_log: true
+
+    - name: Ready
+      ansible.builtin.debug:
+        msg:
+          - "Ready: http://{{ llm_host }}:{{ llm_port }}"
+          - "API key: sudo cat {{ llm_home }}/api-key"
+
+  handlers:
+    - name: Restart llm
+      ansible.builtin.systemd_service:
+        name: llm
+        state: restarted
+        daemon_reload: true

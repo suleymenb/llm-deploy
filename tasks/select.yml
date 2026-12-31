@@ -1,0 +1,37 @@
+---
+# Input: spec (ram_gb, vram_gb, disk_gb). Output: model, context.
+# models.yml is ordered best first; "mem" includes 16k context.
+- name: Work out memory budgets
+  ansible.builtin.set_fact:
+    gpu_budget: "{{ [spec.vram_gb | float - 1, 0] | max }}"
+    total_budget: "{{ [spec.vram_gb | float - 1, 0] | max + spec.ram_gb | float - 1.5 }}"
+    on_disk: "{{ models | selectattr('disk', 'le', spec.disk_gb | float - 5) | list }}"
+
+- name: Match models to budgets
+  ansible.builtin.set_fact:
+    # Entirely in VRAM, only at 4-bit or better
+    gpu_fit: "{{ on_disk | selectattr('mem', 'le', gpu_budget | float) | selectattr('bits', 'ge', 4) | selectattr('large') | list }}"
+    # RAM, helped by any VRAM. Above 4-bit gets slow here, so stop there
+    ram_fit: "{{ on_disk | selectattr('mem', 'le', total_budget | float) | selectattr('ram_ok') | list }}"
+
+- name: Stop if nothing fits
+  ansible.builtin.assert:
+    that: llm_model != 'auto' or (gpu_fit + ram_fit) | length > 0
+    fail_msg: "No model fits. You need at least 6 GB RAM and 8 GB free disk; found {{ spec.ram_gb }} GB RAM and {{ spec.disk_gb }} GB disk."
+    quiet: true
+
+- name: Check requested model
+  ansible.builtin.assert:
+    that: llm_model == 'auto' or llm_model in models | map(attribute='id')
+    fail_msg: "Unknown llm_model. Choose from: {{ models | map(attribute='id') | join(', ') }}"
+    quiet: true
+
+- name: Pick model
+  ansible.builtin.set_fact:
+    model: "{{ (gpu_fit + ram_fit) | first if llm_model == 'auto' else models | selectattr('id', 'eq', llm_model) | first }}"
+
+- name: Pick context size
+  ansible.builtin.set_fact:
+    context: "{{ llm_context if llm_context != 'auto' else 32768 if spare | float >= 3 else 16384 }}"
+  vars:
+    spare: "{{ (gpu_budget if gpu_fit else total_budget) | float - model.mem }}"

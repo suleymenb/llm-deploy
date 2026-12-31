@@ -1,0 +1,25 @@
+[Unit]
+Description=Local LLM ({{ model.id }})
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User={{ llm_user }}
+Environment=HOME={{ llm_home }}
+ExecStart={{ llm_home }}/.local/bin/llama serve \
+  --model {{ llm_home }}/models/{{ model.files[0].url | basename }} \
+  --alias {{ model.id }} \
+  --host {{ llm_host }} --port {{ llm_port }} \
+  --api-key-file {{ llm_home }}/api-key \
+  --ctx-size {{ context }} \
+  --lazy-mode on
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths={{ llm_home }}
+
+[Install]
+WantedBy=multi-user.target

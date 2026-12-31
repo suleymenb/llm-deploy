@@ -1,0 +1,50 @@
+name: test
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck install.sh files/*.sh
+      - run: sudo apt-get remove -y -qq ansible ansible-core || true
+      - name: Deploy with automatic model choice
+        run: sudo ./install.sh
+      - name: Second run changes nothing
+        run: |
+          sudo ./install.sh | tee out
+          grep -E 'changed=0 .*failed=0' out
+      - name: API needs the key
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/v1/chat/completions -d '{}')" = 401
+          curl -fsS http://127.0.0.1:8080/v1/chat/completions -H "Authorization: Bearer $(sudo cat /opt/llm/api-key)" \
+            -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"What is 2+2?"}],"max_tokens":200}'
+      - run: ansible-playbook -i localhost, tests/select.yml
+      - if: failure()
+        run: sudo journalctl -u llm --no-pager | tail -50
+
+  distro:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {image: "debian:12", setup: "apt-get update -qq && apt-get install -y -qq systemd"}
+          - {image: "rockylinux:9", setup: "dnf install -y -q systemd"}
+          - {image: "fedora:latest", setup: "dnf install -y -q systemd"}
+          - {image: "opensuse/tumbleweed", setup: "zypper -n install systemd"}
+          - {image: "archlinux:latest", setup: "pacman -Syu --noconfirm systemd"}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot ${{ matrix.image }} with systemd
+        run: |
+          printf 'FROM %s\nRUN %s\nCMD ["/usr/lib/systemd/systemd"]\n' "${{ matrix.image }}" "${{ matrix.setup }}" | docker build -t box -
+          docker run -d --name box --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run -v "$PWD:/src:ro" box
+          sleep 10
+      - name: Deploy
+        run: docker exec box /src/install.sh -e llm_model=neohorse-4b-q4-k -e llm_context=4096
+      - if: failure()
+        run: docker exec box journalctl -u llm --no-pager | tail -50
