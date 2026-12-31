@@ -11,18 +11,18 @@ install_packages() {
   if command -v apt-get >/dev/null; then
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
-    apt-get install -y -qq curl ca-certificates tar
+    apt-get install -y -qq curl ca-certificates tar gawk
     apt-get install -y -qq ansible-core || apt-get install -y -qq ansible
   elif command -v dnf >/dev/null; then
     # curl may already be provided by curl-minimal, which conflicts with curl
     command -v curl >/dev/null || dnf install -y -q curl
-    dnf install -y -q tar util-linux
+    dnf install -y -q tar gawk util-linux
     dnf install -y -q ansible-core || dnf install -y -q ansible
   elif command -v zypper >/dev/null; then
-    zypper --non-interactive install curl tar
+    zypper --non-interactive install curl tar gawk
     zypper --non-interactive install ansible-core || zypper --non-interactive install ansible
   elif command -v pacman >/dev/null; then
-    pacman -Sy --noconfirm --needed curl tar ansible-core
+    pacman -Sy --noconfirm --needed curl tar gawk ansible-core
   else
     die "No supported package manager (apt, dnf, zypper, pacman)."
   fi
@@ -32,7 +32,7 @@ main() {
   [ "$(uname -s)" = Linux ] || die "This only runs on Linux."
   [ "$(id -u)" = 0 ] || die "Run this as root (use sudo)."
   [ -d /run/systemd/system ] || die "systemd is required."
-  if ! command -v ansible-playbook >/dev/null || ! command -v curl >/dev/null; then
+  if ! command -v ansible-playbook >/dev/null || ! command -v curl >/dev/null || ! command -v awk >/dev/null; then
     install_packages
   fi
 

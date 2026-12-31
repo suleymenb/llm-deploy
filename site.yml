@@ -147,8 +147,14 @@
           max_tokens: 16
         timeout: 600
       register: answer
-      failed_when: answer.status != 200 or answer.json.usage.completion_tokens | int < 1
-      no_log: true
+      failed_when: false
+      no_log: true # hides the key; the next task reports problems
+
+    - name: Check the answer
+      ansible.builtin.assert:
+        that: answer.status == 200 and answer.json.choices | length > 0
+        fail_msg: "HTTP {{ answer.status }}: {{ answer.json | default(answer.msg) }}"
+        quiet: true
 
     - name: Ready
       ansible.builtin.debug:
