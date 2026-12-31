@@ -1,0 +1,27 @@
+# Installs with the public one-line command and lets it choose the model.
+# GitHub's public runners have 16 GB RAM, which is enough for Qwen4.
+name: qwen4
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  one-line-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache /usr/share/swift
+          sudo apt-get remove -y -qq ansible ansible-core || true
+          df -h /; free -h
+      - name: Install
+        run: curl -fsSL https://raw.githubusercontent.com/suleymenb/llm-deploy/main/install.sh | sudo bash
+      - name: Ask a question
+        run: |
+          systemctl show llm -p Description
+          systemctl show llm -p Description | grep -q qwen4
+          curl -fsS --max-time 900 http://127.0.0.1:8080/v1/chat/completions -H "Authorization: Bearer $(sudo cat /opt/llm/api-key)" \
+            -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"What is 17 * 23?"}],"max_tokens":600}'
+          free -h
+      - if: failure()
+        run: sudo journalctl -u llm --no-pager | tail -80; sudo dmesg | grep -i oom || true
